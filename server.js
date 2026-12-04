@@ -207,6 +207,7 @@ const server = http.createServer(async (req, res) => {
 
     const url = new URL(req.url, 'http://localhost');
     const path = decodeURIComponent(url.pathname);
+    console.log('INCOMING REQUEST:', req.method, path);
 
     // Health check.
     if (path === '/health') {
