@@ -11,7 +11,22 @@ const TOKEN = process.env.TMDB_READ_ACCESS_TOKEN || '';
 const ID = 'org.personal.nuvio.kids.collection';
 const categories = Object.entries(titles);
 const catalogs = categories.flatMap(([slug, section]) => ['movie','series'].filter(t => section[t === 'movie' ? 'movies' : 'series'].length).map(type => ({type,id:`kids-${type}-${slug}`,name:`${section.name} — ${type === 'movie' ? 'Movies' : 'Shows'}`,extra:[{name:'skip',isRequired:false}],isSearchOnly:true})));
-const manifest = {id:ID,version:'1.2.0',name:'My Kids Collection',description:'Eight expanded kids catalogues for Nuvio. Discovery and metadata only; no streams.',resources:['catalog','meta'],types:['movie','series'],catalogs};
+const manifest = {
+  id: ID,
+  version: '1.2.1',
+  name: 'My Kids Collection',
+  description: 'Eight expanded kids catalogues for Nuvio. Discovery and metadata only; no streams.',
+  resources: [
+    'catalog',
+    {
+      name: 'meta',
+      types: ['movie', 'series'],
+      idPrefixes: ['tmdb:']
+    }
+  ],
+  types: ['movie', 'series'],
+  catalogs
+};
 const cache = new Map();
 const ttl = 24*60*60*1000;
 const norm = s => (s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
