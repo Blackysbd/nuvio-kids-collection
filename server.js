@@ -63,7 +63,13 @@ const metadataManifest = {
     'Metadata-only provider for the My Kids Collection. No catalogues.',
   types: ['movie', 'series'],
   idPrefixes: ['tmdb:'],
-  resources: ['meta'],
+ resources: [
+  {
+    name: 'meta',
+    types: ['movie', 'series'],
+    idPrefixes: ['tmdb:']
+  }
+],
   catalogs: []
 };
 
