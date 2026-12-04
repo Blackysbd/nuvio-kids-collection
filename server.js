@@ -42,18 +42,7 @@ const manifest = {
   name: 'My Kids Collection',
   description:
     'Eight expanded kids catalogues for Nuvio. Discovery and metadata only; no streams.',
-  resources: [
-    'catalog',
-    {
-      name: 'meta',
-      types: ['movie', 'series'],
-      idPrefixes: ['tmdb:']
-    }
-  ],
-  types: ['movie', 'series'],
-  catalogs
-};
-
+  resources: ['meta'],
 // Separate metadata-only addon for the Kids profile.
 // It has no catalogues, so it will not add extra catalogue entries.
 const metadataManifest = {
