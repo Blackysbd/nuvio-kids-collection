@@ -1,3 +1,4 @@
+
 'use strict';
 
 // Node 20+, no third-party packages.
@@ -35,44 +36,16 @@ const catalogs = categories.flatMap(([slug, section]) =>
 );
 
 // Original My Kids Collection manifest.
-// Keep this manifest and its ID unchanged.
 const manifest = {
   id: ID,
   version: '1.2.1',
   name: 'My Kids Collection',
   description:
     'Eight expanded kids catalogues for Nuvio. Discovery and metadata only; no streams.',
-  resources: [
-    'catalog',
-    {
-      name: 'meta',
-      types: ['movie', 'series'],
-      idPrefixes: ['tmdb:']
-    }
-  ],
+  resources: ['catalog'],
   types: ['movie', 'series'],
   catalogs
 };
-
-// Separate metadata-only addon for the Kids profile.
-const metadataManifest = {
-  id: 'org.personal.nuvio.kids.metadata',
-  version: '1.0.0',
-  name: 'My Kids Metadata',
-  description:
-    'Metadata-only provider for the My Kids Collection. No catalogues.',
-  types: ['movie', 'series'],
-  idPrefixes: ['tmdb:'],
- resources: [
-  {
-    name: 'meta',
-    types: ['movie', 'series'],
-    idPrefixes: ['tmdb:']
-  }
-],
-  catalogs: []
-};
-
 
 const cache = new Map();
 const ttl = 24 * 60 * 60 * 1000;
@@ -213,7 +186,6 @@ const server = http.createServer(async (req, res) => {
 
     const url = new URL(req.url, 'http://localhost');
     const path = decodeURIComponent(url.pathname);
-    console.log('INCOMING REQUEST:', req.method, path);
 
     // Health check.
     if (path === '/health') {
@@ -227,11 +199,6 @@ const server = http.createServer(async (req, res) => {
     // Original collection addon manifest.
     if (path === '/manifest.json') {
       return json(res, 200, manifest);
-    }
-
-    // New separate metadata-only addon manifest.
-    if (path === '/metadata/manifest.json') {
-      return json(res, 200, metadataManifest);
     }
 
     // Collection configuration.
@@ -306,7 +273,7 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Original Kids Collection catalogues.
+    // Kids Collection catalogues.
     const catalogMatch = path.match(
       /^\/catalog\/(movie|series)\/([^/]+)(?:\/([^/]+))?\.json$/
     );
@@ -342,49 +309,12 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Metadata endpoint.
-    // Supports both the original /meta/... path and the new
-    // /metadata/meta/... path used by the separate metadata addon.
-    const metaMatch = path.match(
-      /^\/(?:metadata\/)?meta\/(movie|series)\/tmdb:(\d+)\.json$/
-    );
-
-    if (metaMatch) {
-      const [, type, id] = metaMatch;
-
-      const data = await tmdb(
-        `/${type === 'movie' ? 'movie' : 'tv'}/${id}`,
-        { language: 'en-GB' }
-      );
-
-      return json(res, 200, {
-        meta: {
-          id: 'tmdb:' + id,
-          type,
-          name: data.title || data.name,
-          poster: data.poster_path
-            ? 'https://image.tmdb.org/t/p/w500' + data.poster_path
-            : undefined,
-          background: data.backdrop_path
-            ? 'https://image.tmdb.org/t/p/w1280' + data.backdrop_path
-            : undefined,
-          description: data.overview || '',
-          releaseInfo: (
-            data.release_date ||
-            data.first_air_date ||
-            ''
-          ).slice(0, 4)
-        }
-      });
-    }
-
     // Simple service landing page.
     if (path === '/') {
       return html(
         res,
         '<h1>My Kids Collection</h1>' +
-        '<p>Install the <a href="/manifest.json">collection addon manifest</a> ' +
-        'or the <a href="/metadata/manifest.json">Kids metadata-only manifest</a>.</p>' +
+        '<p>Install the <a href="/manifest.json">collection addon manifest</a>.</p>' +
         '<p>Import <a href="/collections.json">collections JSON</a> via URL.</p>' +
         '<p>TMDB configured: ' + !!(KEY || TOKEN) + '</p>'
       );
@@ -406,7 +336,5 @@ if (require.main === module) {
 module.exports = {
   server,
   manifest,
-  metadataManifest,
   titles
 };
-
